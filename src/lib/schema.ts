@@ -14,9 +14,16 @@ export const playbookInputSchema = z.object({
 
 export type PlaybookInput = z.infer<typeof playbookInputSchema>;
 
+const isoDate = z.string().refine(
+  (val) =>
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(val) &&
+    !Number.isNaN(Date.parse(val)),
+  "Fecha inválida"
+);
+
 export const playbookSchema = playbookInputSchema.extend({
   slug: z.string().refine(isValidSlug, "Slug inválido"),
-  createdAt: z.string().datetime(),
+  createdAt: isoDate,
 });
 
 export type Playbook = z.infer<typeof playbookSchema>;
