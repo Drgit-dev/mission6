@@ -1,29 +1,18 @@
-import { notFound } from "next/navigation";
-import { getPlaybookBySlug } from "@/lib/db";
+import { getAllPlaybooks } from "@/lib/db";
+import { PlaybookCard } from "@/components/PlaybookCard";
 
-type Params = { slug: string };
-
-export default async function PlaybookPage({ params }: { params: Promise<Params> }) {
-  const { slug } = await params;
-  const playbook = await Promise.resolve(getPlaybookBySlug(slug));
-
-  if (!playbook) {
-    notFound();
-  }
-
+export default async function PlaybooksIndexPage() {
+  const playbooks = await Promise.resolve(getAllPlaybooks());
   return (
-    <article>
-      <span className="text-xs uppercase tracking-wider text-ink-soft">
-        {playbook.category}
-      </span>
-      <h1 className="mt-2 text-3xl font-bold">{playbook.title}</h1>
-      <p className="mt-4 text-ink-soft">{playbook.summary}</p>
-      <hr className="my-6 border-line" />
-      <div className="whitespace-pre-line text-ink">{playbook.body}</div>
-      <p className="mt-8 text-xs text-ink-soft">
-        Escrito por {playbook.author} ·{" "}
-        {new Date(playbook.createdAt).toLocaleDateString("es-ES")}
-      </p>
-    </article>
+    <section>
+      <h1 className="text-2xl font-bold">Todos los playbooks</h1>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        {playbooks.map((pb) => (
+          <li key={pb.slug}>
+            <PlaybookCard playbook={pb} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
